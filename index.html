@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Assistant</title>
+  <style>
+    body { font-family: sans-serif; max-width: 600px; margin: 40px auto; padding: 0 16px; }
+    input { width: 75%; padding: 8px; }
+    button { padding: 8px 16px; }
+    #answer { white-space: pre-wrap; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <h1>AI Assistant</h1>
+  <p>Ask me to check a message for spam or suggest a movie.</p>
+  <form id="form">
+    <input id="question" maxlength="500" required>
+    <button>Ask</button>
+  </form>
+  <div id="answer"></div>
+
+  <script>
+    document.getElementById("form").onsubmit = async (event) => {
+      event.preventDefault();
+      const answer = document.getElementById("answer");
+      answer.textContent = "Thinking...";
+      const response = await fetch("chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: document.getElementById("question").value })
+      });
+      const data = await response.json();
+      answer.textContent = response.ok ? data.answer : data.detail;
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+fastapi==0.168.4
+google-genai==3.12.0
+pydantic==2.14.4
+requests==2.34.2
+uvicorn==0.58.0
