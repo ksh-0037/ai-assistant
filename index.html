@@ -21,6 +21,7 @@
   <div id="answer"></div>
 
   <script>
+    let previousId = null;
     document.getElementById("form").onsubmit = async (event) => {
       event.preventDefault();
       const answer = document.getElementById("answer");
@@ -28,9 +29,10 @@
       const response = await fetch("chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: document.getElementById("question").value })
+        body: JSON.stringify({ text: document.getElementById("question").value, previous_id: previousId })
       });
       const data = await response.json();
+      if (response.ok) previousId = data.id;
       answer.textContent = response.ok ? data.answer : data.detail;
     };
   </script>

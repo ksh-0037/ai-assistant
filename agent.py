@@ -30,38 +30,38 @@ TOOLS = [
 FUNCTIONS = {"check_spam": check_spam, "recommend_movies": recommend_movies}
 
 
-def ask(question):
+def ask(question, previous_id=None):
     next_input = question
-    previous_id = None
 
     for _ in range(5):  # safety limit
         interaction = client.interactions.create(
             model=MODEL, input=next_input, tools=TOOLS,
             previous_interaction_id=previous_id)
+        previous_id = interaction.id
 
         calls = [s for s in interaction.steps if s.type == "function_call"]
         if not calls:
-            return interaction.output_text
+            return interaction.output_text, previous_id
 
-        results = []
+        next_input = []
         for call in calls:
             print("Using tool:", call.name, call.arguments)
             output = FUNCTIONS[call.name](**call.arguments)
-            results.append({
+            next_input.append({
                 "type": "function_result",
                 "name": call.name,
                 "call_id": call.id,
                 "result": [{"type": "text", "text": json.dumps(output)}],
             })
-        next_input = results
-        previous_id = interaction.id
 
-    return "Sorry, I couldn't finish that."
+    return "Sorry, I couldn't finish that.", None
 
 
 if __name__ == "__main__":
+    previous_id = None
     while True:
         question = input("You: ")
         if question.lower() == "quit":
             break
-        print("Agent:", ask(question))
+        answer, previous_id = ask(question, previous_id)
+        print("Agent:", answer)
